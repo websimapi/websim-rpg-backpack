@@ -40,13 +40,23 @@ document.addEventListener('DOMContentLoaded', () => {
     modifiers: [
       interact.modifiers.restrictSize({
         min: { width: 300, height: 300 }
+      }),
+      interact.modifiers.aspectRatio({
+        ratio: 1.2,
+        modifiers: [
+          interact.modifiers.restrictSize({
+            min: { width: 300, height: 300 }
+          })
+        ]
       })
     ],
     inertia: true
   });
 
-  // Store the initial position
+  // Store the initial position and size
   backpackContainer.style.transform = 'translate(50px, 50px)';
+  backpackContainer.style.width = '500px';
+  backpackContainer.style.height = '420px';
 });
 
 function handleSlotClick(slot) {
