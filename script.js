@@ -35,10 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Make the container resizable
   interact(backpackContainer).resizable({
     edges: {
-      top: '.resize-handle-n',
-      left: '.resize-handle-w',
       bottom: '.resize-handle-s',
       right: '.resize-handle-e',
+      southeast: '.resize-handle-se'
     },
     listeners: {
       move: resizeMoveListener
@@ -86,24 +85,4 @@ function resizeMoveListener(event) {
 
   target.setAttribute('data-x', x);
   target.setAttribute('data-y', y);
-
-  // Update grid size to maintain aspect ratio
-  const backpackGrid = target.querySelector('.backpack-grid');
-  const containerWidth = event.rect.width;
-  const containerHeight = event.rect.height;
-  const aspectRatio = 7/4; // Based on grid layout
-
-  if (containerWidth / containerHeight > aspectRatio) {
-    // Height constrained
-    const gridHeight = containerHeight * 0.8; // 80% of container height
-    const gridWidth = gridHeight * aspectRatio;
-    backpackGrid.style.width = `${gridWidth}px`;
-    backpackGrid.style.height = `${gridHeight}px`;
-  } else {
-    // Width constrained
-    const gridWidth = containerWidth * 0.8; // 80% of container width
-    const gridHeight = gridWidth / aspectRatio;
-    backpackGrid.style.width = `${gridWidth}px`;
-    backpackGrid.style.height = `${gridHeight}px`;
-  }
 }
