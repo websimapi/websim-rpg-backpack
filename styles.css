@@ -2,21 +2,17 @@ body {
   margin: 0;
   min-height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
   background: #2c3e50;
   font-family: Arial, sans-serif;
 }
 
 .backpack-container {
   padding: 20px;
-  position: relative;
-  resize: both;
-  overflow: auto;
-  min-width: 300px;
-  min-height: 300px;
-  max-width: 90vw;
-  max-height: 90vh;
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  min-width: 200px;
+  min-height: 200px;
 }
 
 .backpack {
@@ -25,9 +21,7 @@ body {
   border-radius: 10px;
   padding: 15px;
   box-shadow: 0 0 20px rgba(0,0,0,0.3);
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
+  height: calc(100% - 30px);
 }
 
 .backpack-grid {
@@ -72,52 +66,44 @@ body {
   pointer-events: none;
 }
 
-.resize-handle {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-  pointer-events: all;
-  transition: background 0.2s;
+.drag-handle {
+  height: 25px;
+  background: #2c3e50;
+  border-radius: 8px 8px 0 0;
+  cursor: move;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: -1px;
 }
 
-.resize-handle:hover {
-  background: rgba(255, 255, 255, 0.2);
+.handle-dots {
+  width: 50px;
+  height: 10px;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 2px);
+  background-size: 8px 8px;
+  background-position: center;
+}
+
+.resize-handle {
+  width: 15px;
+  height: 15px;
+  background: #2c3e50;
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  cursor: se-resize;
+  border-radius: 3px;
 }
 
 .resize-handle::after {
   content: '';
   position: absolute;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid rgba(255, 255, 255, 0.5);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.5);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-.resize-handle.bottom-right {
-  bottom: -10px;
-  right: -10px;
-  cursor: se-resize;
-}
-
-.resize-handle.bottom-left {
-  bottom: -10px;
-  left: -10px;
-  cursor: sw-resize;
-}
-
-.resize-handle.top-right {
-  top: -10px;
-  right: -10px;
-  cursor: ne-resize;
-}
-
-.resize-handle.top-left {
-  top: -10px;
-  left: -10px;
-  cursor: nw-resize;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 8px 8px;
+  border-color: transparent transparent rgba(255,255,255,0.3) transparent;
+  right: 3px;
+  bottom: 3px;
 }

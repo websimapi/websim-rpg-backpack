@@ -17,72 +17,67 @@ document.addEventListener('DOMContentLoaded', () => {
     backpackGrid.appendChild(slot);
   }
 
-  // Add resize handles
-  const positions = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-  positions.forEach(pos => {
-    const handle = document.createElement('div');
-    handle.className = `resize-handle ${pos}`;
-    backpackContainer.appendChild(handle);
-    
-    handle.addEventListener('mousedown', initResize);
+  // Make the container draggable
+  interact(backpackContainer).draggable({
+    inertia: true,
+    modifiers: [
+      interact.modifiers.restrictRect({
+        restriction: 'parent',
+        endOnly: true
+      })
+    ],
+    listeners: {
+      move: dragMoveListener
+    }
   });
 
-  let isResizing = false;
-  let currentHandle = null;
-  let startX, startY, startWidth, startHeight;
+  // Make the container resizable
+  interact(backpackContainer).resizable({
+    edges: { right: '.resize-handle', bottom: '.resize-handle' },
+    listeners: {
+      move: resizeMoveListener
+    },
+    modifiers: [
+      interact.modifiers.restrictSize({
+        min: { width: 300, height: 300 }
+      })
+    ],
+    inertia: true
+  });
 
-  function initResize(e) {
-    isResizing = true;
-    currentHandle = e.target;
-    startX = e.clientX;
-    startY = e.clientY;
-    startWidth = backpackContainer.offsetWidth;
-    startHeight = backpackContainer.offsetHeight;
-
-    document.addEventListener('mousemove', resize);
-    document.addEventListener('mouseup', stopResize);
-    e.preventDefault();
-  }
-
-  function resize(e) {
-    if (!isResizing) return;
-
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    
-    let newWidth = startWidth;
-    let newHeight = startHeight;
-
-    const handleClass = currentHandle.className;
-
-    if (handleClass.includes('right')) {
-      newWidth = startWidth + dx;
-    } else if (handleClass.includes('left')) {
-      newWidth = startWidth - dx;
-    }
-
-    if (handleClass.includes('bottom')) {
-      newHeight = startHeight + dy;
-    } else if (handleClass.includes('top')) {
-      newHeight = startHeight - dy;
-    }
-
-    // Apply min/max constraints
-    newWidth = Math.max(300, Math.min(window.innerWidth * 0.9, newWidth));
-    newHeight = Math.max(300, Math.min(window.innerHeight * 0.9, newHeight));
-
-    backpackContainer.style.width = `${newWidth}px`;
-    backpackContainer.style.height = `${newHeight}px`;
-  }
-
-  function stopResize() {
-    isResizing = false;
-    document.removeEventListener('mousemove', resize);
-    document.removeEventListener('mouseup', stopResize);
-  }
+  // Store the initial position
+  backpackContainer.style.transform = 'translate(50px, 50px)';
 });
 
 function handleSlotClick(slot) {
-  // Add your click handling logic here
   console.log(`Clicked slot ${slot.getAttribute('data-slot')}`);
+}
+
+function dragMoveListener(event) {
+  const target = event.target;
+  const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+  const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+  target.style.transform = `translate(${x}px, ${y}px)`;
+  target.setAttribute('data-x', x);
+  target.setAttribute('data-y', y);
+}
+
+function resizeMoveListener(event) {
+  const target = event.target;
+  let x = (parseFloat(target.getAttribute('data-x')) || 0);
+  let y = (parseFloat(target.getAttribute('data-y')) || 0);
+
+  // Update the element's style
+  target.style.width = event.rect.width + 'px';
+  target.style.height = event.rect.height + 'px';
+
+  // Translate when resizing from top or left edges
+  x += event.deltaRect.left;
+  y += event.deltaRect.top;
+
+  target.style.transform = `translate(${x}px, ${y}px)`;
+
+  target.setAttribute('data-x', x);
+  target.setAttribute('data-y', y);
 }
